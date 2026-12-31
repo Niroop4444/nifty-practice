@@ -8,6 +8,7 @@ class PracticeRecord {
     required this.date,
     required this.completed,
     required this.trades,
+    this.market = 'nifty',
   });
 
   final DateTime savedAt;
@@ -20,6 +21,9 @@ class PracticeRecord {
 
   final List<ClosedTrade> trades;
 
+  /// Market name: 'nifty' or 'bitcoin'. Older saved days have no tag and count as Nifty.
+  final String market;
+
   double get totalPoints => trades.fold(0.0, (sum, t) => sum + t.pnlPoints);
 
   double get totalRupees => trades.fold(
@@ -31,6 +35,7 @@ class PracticeRecord {
     'savedAt': savedAt.toIso8601String(),
     'date': date,
     'completed': completed,
+    'market': market,
     'trades': [for (final t in trades) _tradeToJson(t)],
   };
 
@@ -38,6 +43,7 @@ class PracticeRecord {
     savedAt: DateTime.parse(json['savedAt'] as String),
     date: json['date'] as String,
     completed: json['completed'] as bool,
+    market: (json['market'] as String?) ?? 'nifty',
     trades: [
       for (final t in json['trades'] as List<dynamic>)
         _tradeFromJson(t as Map<String, dynamic>),

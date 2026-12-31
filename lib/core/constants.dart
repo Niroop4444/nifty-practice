@@ -17,6 +17,9 @@ const Map<int, int> kReplayMsPerCandle = {1: 5000, 2: 3000, 5: 1000};
 /// Bundled candle data.
 const String kCandleAsset = 'assets/data/nifty50_5m.json';
 
+/// Bitcoin candle data (Binance BTCUSDT, 5-minute, IST days of 288 candles).
+const String kBtcCandleAsset = 'assets/data/btc_5m.json';
+
 /// Shown on every practice screen.
 const String kPracticeDisclaimer =
     'Practice on past Nifty 50 data. Not live trading. Not financial advice.';

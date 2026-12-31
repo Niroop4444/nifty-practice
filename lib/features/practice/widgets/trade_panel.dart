@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../data/candle_repository.dart';
 import '../../../domain/models/trade.dart';
 import '../practice_controller.dart';
 import 'order_panel.dart';
@@ -40,8 +41,8 @@ class TradePanel extends StatelessWidget {
                 'Why: ${open.reason}',
               ),
               trailing: Text(
-                '${unreal >= 0 ? '+' : ''}${unreal.toStringAsFixed(2)} pts\n'
-                '${rupeesText(unreal, open.lots)}',
+                '${unreal >= 0 ? '+' : ''}${unreal.toStringAsFixed(2)} pts'
+                '${s.market == Market.nifty ? '\n${rupeesText(unreal, open.lots)}' : ''}',
                 textAlign: TextAlign.right,
                 style: TextStyle(
                   color: unreal >= 0 ? Colors.green : Colors.red,
@@ -58,13 +59,14 @@ class TradePanel extends StatelessWidget {
             child: Text('None yet.'),
           )
         else
-          for (final t in s.closed) _ClosedTile(trade: t),
+          for (final t in s.closed)
+            _ClosedTile(trade: t, showRupees: s.market == Market.nifty),
         if (s.closed.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
             child: Text(
-              'Total: ${s.realizedPoints.toStringAsFixed(2)} pts · '
-              '${rupeesText(s.realizedPoints, 1)} per lot',
+              'Total: ${s.realizedPoints.toStringAsFixed(2)} pts'
+              '${s.market == Market.nifty ? ' · ${rupeesText(s.realizedPoints, 1)} per lot' : ''}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.w600,
               ),
@@ -76,9 +78,10 @@ class TradePanel extends StatelessWidget {
 }
 
 class _ClosedTile extends StatelessWidget {
-  const _ClosedTile({required this.trade});
+  const _ClosedTile({required this.trade, required this.showRupees});
 
   final ClosedTrade trade;
+  final bool showRupees;
 
   @override
   Widget build(BuildContext context) {
@@ -100,8 +103,8 @@ class _ClosedTile extends StatelessWidget {
         ),
         subtitle: Text('Why: ${trade.reason}'),
         trailing: Text(
-          '${p >= 0 ? '+' : ''}${p.toStringAsFixed(2)} pts\n'
-          '${rupeesText(p, trade.lots)}',
+          '${p >= 0 ? '+' : ''}${p.toStringAsFixed(2)} pts'
+          '${showRupees ? '\n${rupeesText(p, trade.lots)}' : ''}',
           textAlign: TextAlign.right,
           style: TextStyle(
             color: p >= 0 ? Colors.green : Colors.red,

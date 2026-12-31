@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
+import '../../data/candle_repository.dart';
 import '../../data/practice_store.dart';
 import '../history/history_screen.dart';
 import '../practice/practice_controller.dart';
@@ -81,7 +81,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Nifty Practice'),
+        title: const Text('Practice Trading'),
         actions: [
           IconButton(
             tooltip: 'Reset',
@@ -95,13 +95,25 @@ class HomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            SegmentedButton<Market>(
+              segments: [
+                for (final m in Market.values)
+                  ButtonSegment(value: m, label: Text(m.label)),
+              ],
+              selected: {ref.watch(marketProvider)},
+              onSelectionChanged: (sel) {
+                ref.read(marketProvider.notifier).select(sel.first);
+                ref.read(practiceControllerProvider.notifier).resetSession();
+              },
+            ),
+            const SizedBox(height: 12),
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: Colors.amber.shade100,
                 borderRadius: BorderRadius.circular(6),
               ),
-              child: const Text(kPracticeDisclaimer),
+              child: Text(ref.watch(marketProvider).disclaimer),
             ),
             const SizedBox(height: 24),
             FilledButton(

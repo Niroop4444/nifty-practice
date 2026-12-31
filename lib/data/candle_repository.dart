@@ -26,13 +26,44 @@ List<TradingDay> groupCandlesByDay(List<dynamic> rawCandles) {
   return [for (final d in dates) TradingDay(date: d, candles: byDate[d]!)];
 }
 
-/// Loads the bundled candle asset.
-Future<List<TradingDay>> loadTradingDays(AssetBundle bundle) async {
-  final raw =
-      jsonDecode(await bundle.loadString(kCandleAsset)) as List<dynamic>;
+/// A market the user can practise on. Each has its own bundled candle file.
+enum Market {
+  nifty(
+    'Nifty 50',
+    kCandleAsset,
+    'Practice on past Nifty 50 data. Not live trading. Not financial advice.',
+  ),
+  bitcoin(
+    'Bitcoin',
+    kBtcCandleAsset,
+    'Practice on past Bitcoin (BTCUSDT) data. Not live trading. Not financial advice.',
+  );
+
+  const Market(this.label, this.asset, this.disclaimer);
+
+  final String label;
+  final String asset;
+  final String disclaimer;
+}
+
+class MarketNotifier extends Notifier<Market> {
+  @override
+  Market build() => Market.nifty;
+
+  void select(Market market) => state = market;
+}
+
+final marketProvider =
+    NotifierProvider<MarketNotifier, Market>(MarketNotifier.new);
+
+/// Loads a bundled candle asset.
+Future<List<TradingDay>> loadTradingDays(AssetBundle bundle, String asset) async {
+  final raw = jsonDecode(await bundle.loadString(asset)) as List<dynamic>;
   return groupCandlesByDay(raw);
 }
 
-final tradingDaysProvider = FutureProvider<List<TradingDay>>(
-  (ref) => loadTradingDays(rootBundle),
-);
+/// Trading days for the selected market.
+final tradingDaysProvider = FutureProvider<List<TradingDay>>((ref) {
+  final market = ref.watch(marketProvider);
+  return loadTradingDays(rootBundle, market.asset);
+});
