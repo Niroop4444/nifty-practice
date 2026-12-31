@@ -2,23 +2,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
+import '../../data/candle_repository.dart';
 import '../../data/practice_record.dart';
 import '../../data/practice_store.dart';
 import '../../domain/engine/stats.dart';
 import '../../domain/models/trade.dart';
 import '../../app/disclaimer.dart';
 
-class HistoryScreen extends ConsumerWidget {
+class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HistoryScreen> createState() => _HistoryScreenState();
+}
+
+class _HistoryScreenState extends ConsumerState<HistoryScreen> {
+  /// null shows every market; otherwise a Market name ('nifty' or 'bitcoin').
+  String? _market;
+
+  @override
+  Widget build(BuildContext context) {
     final store = ref.read(practiceStoreProvider);
-    final records = store.all();
-    final statsDays = store.statsRecords();
+    final all = store.all();
+    final records = _market == null
+        ? all
+        : all.where((r) => r.market == _market).toList();
+    final statsDays = _market == null
+        ? store.statsRecords()
+        : store.statsRecords().where((r) => r.market == _market).toList();
     final allTrades = [for (final r in statsDays) ...r.trades];
     final stats = computeStats(allTrades);
-    final totalRupees = statsDays.fold(0.0, (s, r) => s + r.totalRupees);
+    // Rupee totals use the Nifty lot size, so only Nifty days count here.
+    final totalRupees = statsDays
+        .where((r) => r.market == Market.nifty.name)
+        .fold(0.0, (s, r) => s + r.totalRupees);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Previous performances')),
@@ -37,6 +54,17 @@ class HistoryScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(12),
               children: [
                 const PracticeDisclaimer(),
+                const SizedBox(height: 8),
+                SegmentedButton<String?>(
+                  segments: [
+                    const ButtonSegment(value: null, label: Text('All')),
+                    for (final m in Market.values)
+                      ButtonSegment(value: m.name, label: Text(m.label)),
+                  ],
+                  selected: {_market},
+                  onSelectionChanged: (sel) =>
+                      setState(() => _market = sel.first),
+                ),
                 const SizedBox(height: 8),
                 _StatsCard(
                   stats: stats,
@@ -80,7 +108,7 @@ class _StatsCard extends StatelessWidget {
       ('Trades', '${stats.tradeCount}'),
       ('Win rate', '${(stats.winRate * 100).toStringAsFixed(0)}%'),
       ('Total points', pts(stats.totalPoints)),
-      ('Total rupees (lot size $kLotSize)', rs(totalRupees)),
+      ('Total rupees, Nifty only (lot size $kLotSize)', rs(totalRupees)),
       ('Average win', pts(stats.averageWinPoints)),
       ('Average loss', pts(stats.averageLossPoints)),
       ('Best trade', pts(stats.bestTradePoints)),
@@ -121,15 +149,18 @@ class _DayTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // The date is only shown once the day has been completed.
-    final title = record.completed ? record.date : 'Incomplete session';
+    final marketLabel = Market.values
+        .firstWhere((m) => m.name == record.market, orElse: () => Market.nifty)
+        .label;
+    final title = '$marketLabel · ${record.date}';
     final r = record.totalRupees;
     return Card(
       child: ExpansionTile(
         title: Text(title),
         subtitle: Text(
           '${record.trades.length} trades · '
-          '${record.totalPoints.toStringAsFixed(2)} pts · '
-          '${r >= 0 ? '+' : ''}₹${r.toStringAsFixed(2)}',
+          '${record.totalPoints.toStringAsFixed(2)} pts'
+          '${record.market == Market.nifty.name ? ' · ${r >= 0 ? '+' : ''}₹${r.toStringAsFixed(2)}' : ''}',
         ),
         children: [
           if (record.trades.isEmpty)

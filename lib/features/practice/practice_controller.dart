@@ -26,7 +26,11 @@ class PracticeSnapshot {
     this.realizedPoints = 0,
     this.playing = false,
     this.speed = 1,
+    this.market = Market.nifty,
   });
+
+  /// Market being practised. Rupee amounts are shown only for Nifty.
+  final Market market;
 
   final PracticeDayContext? context;
 
@@ -56,6 +60,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
   ReplayEngine? _engine;
   PracticeDayContext? _context;
   String? _date;
+  Market _market = Market.nifty;
   Timer? _timer;
   bool _playing = false;
   int _speed = 1;
@@ -82,6 +87,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
             date: date,
             completed: e.isFinished,
             trades: e.closedTrades,
+            market: _market.name,
           ),
         );
   }
@@ -107,6 +113,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
     final index = pickPracticeDayIndex(days.length, random: random);
     _context = buildPracticeContext([for (final d in days) d.candles], index);
     _date = days[index].date;
+    _market = ref.read(marketProvider);
     _engine = ReplayEngine(_context!.today);
     state = _snapshot();
   }
@@ -125,6 +132,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
       realizedPoints: e.realizedPoints,
       playing: _playing,
       speed: _speed,
+      market: _market,
     );
   }
 
