@@ -56,20 +56,52 @@ class PracticeSnapshot {
       cursor < context!.today.length - 1;
 }
 
+/// Starts a stream of replay ticks, one per [interval], until its subscription is cancelled.
+typedef ReplayTicker = Stream<void> Function(Duration interval);
+
+/// Production ticker. An async generator: it waits one interval, then yields one tick.
+Stream<void> periodicReplayTicks(Duration interval) async* {
+  while (true) {
+    await Future<void>.delayed(interval);
+    yield null;
+  }
+}
+
+/// Overridden in tests with a controllable stream, so replay runs without real waits.
+final replayTickerProvider = Provider<ReplayTicker>(
+  (ref) => periodicReplayTicks,
+);
+
 class PracticeController extends Notifier<PracticeSnapshot> {
   ReplayEngine? _engine;
   PracticeDayContext? _context;
   String? _date;
   Market _market = Market.nifty;
-  Timer? _timer;
+
+  /// Ticks that advance the replay. Null whenever the replay is not playing.
+  StreamSubscription<void>? _ticks;
   bool _playing = false;
   int _speed = 1;
   bool _saved = false;
 
   @override
   PracticeSnapshot build() {
-    ref.onDispose(() => _timer?.cancel());
+    ref.onDispose(_stopTicks);
     return const PracticeSnapshot();
+  }
+
+  /// Cancels the tick stream, if one is running.
+  void _stopTicks() {
+    final ticks = _ticks;
+    _ticks = null;
+    ticks?.cancel();
+  }
+
+  /// Starts a fresh tick stream at the current speed, replacing any running one.
+  void _startTicks() {
+    _stopTicks();
+    final interval = Duration(milliseconds: kReplayMsPerCandle[_speed] ?? 5000);
+    _ticks = ref.read(replayTickerProvider)(interval).listen((_) => step());
   }
 
   /// Saves the current day to history, once. Skipped if the user never moved the replay.
@@ -96,16 +128,14 @@ class PracticeController extends Notifier<PracticeSnapshot> {
   /// Does not change provider state, because it runs while the widget tree is being disposed.
   Future<void> leave() {
     _playing = false;
-    _timer?.cancel();
-    _timer = null;
+    _stopTicks();
     return _persist();
   }
 
   /// Starts a new practice day picked at random. Any previous session is saved first.
   void start(List<TradingDay> days, {Random? random}) {
     _persist();
-    _timer?.cancel();
-    _timer = null;
+    _stopTicks();
     _playing = false;
     _speed = 1;
     _saved = false;
@@ -136,33 +166,28 @@ class PracticeController extends Notifier<PracticeSnapshot> {
     );
   }
 
+  /// Starts or resumes the replay. The first candle comes one interval later.
   void play() {
     final e = _engine;
-    if (e == null || e.isFinished) return;
+    if (e == null || e.isFinished || _playing) return;
     _playing = true;
-    _restartTimer();
+    _startTicks();
     state = _snapshot();
   }
 
+  /// Stops the replay. Cancelling (rather than pausing) the tick stream means a
+  /// later play() starts a full interval after the press, with no queued tick.
   void pause() {
     _playing = false;
-    _timer?.cancel();
-    _timer = null;
+    _stopTicks();
     if (_engine != null) state = _snapshot();
   }
 
+  /// Changes the speed. A running replay moves to the new interval at once.
   void setSpeed(int speed) {
     _speed = speed;
-    if (_playing) _restartTimer();
+    if (_playing) _startTicks();
     if (_engine != null) state = _snapshot();
-  }
-
-  void _restartTimer() {
-    _timer?.cancel();
-    _timer = Timer.periodic(
-      Duration(milliseconds: kReplayMsPerCandle[_speed] ?? 5000),
-      (_) => step(),
-    );
   }
 
   void step() {
@@ -171,8 +196,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
     e.step();
     if (e.isFinished) {
       _playing = false;
-      _timer?.cancel();
-      _timer = null;
+      _stopTicks();
       _persist();
     }
     state = _snapshot();
@@ -196,8 +220,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
   /// Drops the session in memory, so the next start picks a fresh day.
   /// Days already saved are not deleted.
   void resetSession() {
-    _timer?.cancel();
-    _timer = null;
+    _stopTicks();
     _engine = null;
     _context = null;
     _date = null;
