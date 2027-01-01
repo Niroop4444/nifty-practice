@@ -49,7 +49,7 @@ class _PracticeBodyState extends ConsumerState<_PracticeBody> {
 
   @override
   void dispose() {
-    // Stop the replay timer and save the day when leaving the screen.
+    // Stop the replay ticks and save the day when leaving the screen.
     _controller.leave();
     super.dispose();
   }
