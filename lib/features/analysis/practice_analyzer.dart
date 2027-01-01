@@ -1,11 +1,12 @@
-import 'package:cloud_functions/cloud_functions.dart';
+import 'package:cloud_functions/cloud_functions.dart' hide Result;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/result.dart';
 import '../../data/practice_record.dart';
 
 /// Asks for a written review of one practice day.
 abstract class PracticeAnalyzer {
-  Future<String> analyze(PracticeRecord record);
+  Future<Result<String>> analyze(PracticeRecord record);
 }
 
 /// Sends the day to the `analyzePractice` Cloud Function. The function holds the
@@ -16,28 +17,34 @@ class CloudPracticeAnalyzer implements PracticeAnalyzer {
   final FirebaseFunctions _functions;
 
   @override
-  Future<String> analyze(PracticeRecord record) async {
-    final callable = _functions.httpsCallable(
-      'analyzePractice',
-      options: HttpsCallableOptions(timeout: const Duration(seconds: 70)),
-    );
-    final result = await callable.call<Map<String, dynamic>>(
-      analysisPayload(record),
-    );
-    final analysis = result.data['analysis'];
-    if (analysis is! String || analysis.isEmpty) {
-      throw StateError('No analysis came back. Try again.');
+  Future<Result<String>> analyze(PracticeRecord record) async {
+    try {
+      final callable = _functions.httpsCallable(
+        'analyzePractice',
+        options: HttpsCallableOptions(timeout: const Duration(seconds: 70)),
+      );
+      final response = await callable.call<Map<String, dynamic>>(
+        analysisPayload(record),
+      );
+      final analysis = response.data['analysis'];
+      if (analysis is! String || analysis.isEmpty) {
+        return const Failure('No analysis came back. Try again.');
+      }
+      return Success(analysis);
+    } catch (e) {
+      // Keep the error text: the screen maps known codes to friendly messages.
+      return Failure(e.toString());
     }
-    return analysis;
   }
 }
 
-/// The part of a practice day the review needs: no timestamps and no candles.
+/// The part of a practice day the review needs: the market, no timestamps and no candles.
 Map<String, dynamic> analysisPayload(PracticeRecord record) {
   final json = record.toJson();
   return {
     'date': json['date'],
     'completed': json['completed'],
+    'market': json['market'],
     'trades': json['trades'],
   };
 }

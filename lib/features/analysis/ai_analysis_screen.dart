@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/disclaimer.dart';
+import '../../core/result.dart';
 import '../../data/practice_record.dart';
 import '../../data/practice_store.dart';
 import 'practice_analyzer.dart';
@@ -27,16 +28,17 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
       _error = null;
       _analysis = null;
     });
-    try {
-      final text = await analyzer.analyze(record);
-      if (!mounted) return;
-      setState(() => _analysis = text);
-    } catch (e) {
-      if (!mounted) return;
-      setState(() => _error = 'Analysis failed. ${_friendly(e)}');
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
+    final result = await analyzer.analyze(record);
+    if (!mounted) return;
+    setState(() {
+      _busy = false;
+      switch (result) {
+        case Success(:final value):
+          _analysis = value;
+        case Failure(:final message):
+          _error = 'Analysis failed. ${_friendly(message)}';
+      }
+    });
   }
 
   @override
@@ -100,8 +102,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
   }
 }
 
-String _friendly(Object e) {
-  final text = e.toString();
+String _friendly(String text) {
   if (text.contains('resource-exhausted')) {
     return "You've reached today's limit. Try again tomorrow.";
   }
