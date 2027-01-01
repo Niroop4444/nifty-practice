@@ -12,31 +12,34 @@ Usage:
   python download_nifty_5m.py
 """
 
-import json
-from pathlib import Path
-
 import yfinance as yf
+
+from market_data import DATA_DIR, IST, Candle, Result, save_candles
 
 TICKER = "^NSEI"
 INTERVAL = "5m"
 PERIOD = "60d"  # Yahoo's maximum for 5-minute data
-IST = "Asia/Kolkata"
 SESSION_START = "09:15"
 SESSION_LAST = "15:25"  # last 5-minute candle of the 09:15-15:30 session
 
-OUT_PATH = Path(__file__).resolve().parent.parent / "assets" / "data" / "nifty50_5m.json"
+OUT_PATH = DATA_DIR / "nifty50_5m.json"
 
 
-def main() -> None:
-    df = yf.download(
-        TICKER,
-        period=PERIOD,
-        interval=INTERVAL,
-        auto_adjust=False,
-        progress=False,
-    )
+def fetch_session_candles() -> Result[list[Candle]]:
+    """Regular-session 5-minute candles, oldest first, in IST."""
+    try:
+        df = yf.download(
+            TICKER,
+            period=PERIOD,
+            interval=INTERVAL,
+            auto_adjust=False,
+            progress=False,
+        )
+    except Exception as err:
+        return Result.failure(f"Yahoo Finance request failed: {err}")
+
     if df.empty:
-        raise SystemExit("No data returned from Yahoo Finance.")
+        return Result.failure("No data returned from Yahoo Finance.")
 
     # yfinance can return a MultiIndex column header (Price, Ticker); flatten it.
     if hasattr(df.columns, "levels"):
@@ -51,22 +54,22 @@ def main() -> None:
     df = df.dropna(subset=["Open", "High", "Low", "Close"])
     df = df.sort_values(ts_col)
 
-    candles = [
-        {
-            "t": row[ts_col].isoformat(),
-            "o": round(float(row["Open"]), 2),
-            "h": round(float(row["High"]), 2),
-            "l": round(float(row["Low"]), 2),
-            "c": round(float(row["Close"]), 2),
-        }
-        for _, row in df.iterrows()
-    ]
+    return Result.success(
+        [
+            Candle(
+                time=row[ts_col].to_pydatetime(),
+                open=float(row["Open"]),
+                high=float(row["High"]),
+                low=float(row["Low"]),
+                close=float(row["Close"]),
+            )
+            for _, row in df.iterrows()
+        ]
+    )
 
-    OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
-    OUT_PATH.write_text(json.dumps(candles, separators=(",", ":")), encoding="utf-8")
 
-    days = {c["t"][:10] for c in candles}
-    print(f"Wrote {len(candles)} candles across {len(days)} trading days to {OUT_PATH}")
+def main() -> None:
+    save_candles(fetch_session_candles().unwrap(), OUT_PATH)
 
 
 if __name__ == "__main__":

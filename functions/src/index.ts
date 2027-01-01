@@ -4,7 +4,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore, FieldValue } from "firebase-admin/firestore";
 import Anthropic from "@anthropic-ai/sdk";
 import { z } from "zod";
-import { SYSTEM_PROMPT, buildUserMessage } from "./prompt";
+import { systemPrompt, buildUserMessage } from "./prompt";
 
 initializeApp();
 
@@ -26,6 +26,8 @@ const tradeSchema = z.object({
 const daySchema = z.object({
   date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   completed: z.boolean(),
+  // Defaults to nifty so requests from builds that predate the market field still work.
+  market: z.enum(["nifty", "bitcoin"]).default("nifty"),
   trades: z.array(tradeSchema).max(50),
 });
 
@@ -75,7 +77,7 @@ export const analyzePractice = onCall(
     const message = await client.messages.create({
       model: MODEL,
       max_tokens: 800,
-      system: SYSTEM_PROMPT,
+      system: systemPrompt(parsed.data.market),
       messages: [{ role: "user", content: buildUserMessage(parsed.data) }],
     });
 
