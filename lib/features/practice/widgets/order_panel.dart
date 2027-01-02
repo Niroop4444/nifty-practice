@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -52,14 +53,14 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
     final stop = stopText.isEmpty ? null : double.tryParse(stopText);
     final target = targetText.isEmpty ? null : double.tryParse(targetText);
     if (lots == null || lots < 1) {
-      _snack('Lots must be a whole number, 1 or more.');
+      _snack(Strings.lotsInvalid);
       return;
     }
     final stopBad = stopText.isNotEmpty && (stop == null || stop <= 0);
     final targetBad = targetText.isNotEmpty && (target == null || target <= 0);
     if (stopBad || targetBad) {
       _snack(
-        'Stop and target must be positive numbers of points, or left blank.',
+        Strings.stopTargetInvalid,
       );
       return;
     }
@@ -102,13 +103,13 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
 
     String statusText;
     if (s.finished) {
-      statusText = 'Day finished.';
+      statusText = Strings.dayFinished;
     } else if (s.open != null) {
-      statusText = 'Position open. Exit closes at the latest candle close.';
+      statusText = Strings.positionOpenHint;
     } else if (s.pending != null) {
-      statusText = 'Order queued. It fills at the next candle open.';
+      statusText = Strings.orderQueued;
     } else {
-      statusText = 'Fills at the next candle open.';
+      statusText = Strings.fillsNext;
     }
 
     return Card(
@@ -134,8 +135,8 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
               // Mobile: CE / PE on top, Buy / Sell below
               SegmentedButton<bool>(
                 segments: const [
-                  ButtonSegment(value: false, label: Text('CE')),
-                  ButtonSegment(value: true, label: Text('PE')),
+                  ButtonSegment(value: false, label: Text(Strings.callLeg)),
+                  ButtonSegment(value: true, label: Text(Strings.putLeg)),
                 ],
                 selected: {_isPut},
                 onSelectionChanged: canOrder
@@ -146,8 +147,8 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
               const SizedBox(height: Space.sm),
               SegmentedButton<Side>(
                 segments: const [
-                  ButtonSegment(value: Side.buy, label: Text('Buy')),
-                  ButtonSegment(value: Side.sell, label: Text('Sell')),
+                  ButtonSegment(value: Side.buy, label: Text(Strings.buy)),
+                  ButtonSegment(value: Side.sell, label: Text(Strings.sell)),
                 ],
                 selected: {_action},
                 onSelectionChanged: canOrder
@@ -159,12 +160,12 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
             const SizedBox(height: Space.sm),
             Row(
               children: [
-                Expanded(child: _field(_lots, 'Lots', enabled: canOrder)),
+                Expanded(child: _field(_lots, Strings.lots, enabled: canOrder)),
                 const SizedBox(width: Space.sm),
                 Expanded(
                   child: _field(
                     _stop,
-                    'Stop (pts, optional)',
+                    Strings.stopLabel,
                     enabled: canOrder,
                   ),
                 ),
@@ -172,7 +173,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                 Expanded(
                   child: _field(
                     _target,
-                    'Target (pts, optional)',
+                    Strings.targetLabel,
                     enabled: canOrder,
                   ),
                 ),
@@ -186,7 +187,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                 Expanded(
                   child: FilledButton(
                     onPressed: canOrder ? _placeOrder : null,
-                    child: const Text('Place order'),
+                    child: const Text(Strings.placeOrder),
                   ),
                 ),
                 const SizedBox(width: Space.sm),
@@ -195,7 +196,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                     onPressed: s.open != null && !s.finished
                         ? () => c.exitNow()
                         : null,
-                    child: const Text('Exit'),
+                    child: const Text(Strings.exit),
                   ),
                 ),
               ],
@@ -247,19 +248,19 @@ class _ReasonDialogState extends State<_ReasonDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Why did you take this trade?'),
+      title: const Text(Strings.whyTrade),
       content: TextField(
         controller: _controller,
         autofocus: true,
         maxLength: 120,
         decoration: const InputDecoration(
-          hintText: 'e.g. Bounce off PDL with rising 9 EMA',
+          hintText: Strings.reasonHint,
         ),
       ),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: const Text(Strings.cancel),
         ),
         FilledButton(
           onPressed: () {
@@ -267,7 +268,7 @@ class _ReasonDialogState extends State<_ReasonDialog> {
             if (text.isEmpty) return;
             Navigator.pop(context, text);
           },
-          child: const Text('Place'),
+          child: const Text(Strings.place),
         ),
       ],
     );

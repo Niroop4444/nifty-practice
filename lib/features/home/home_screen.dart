@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -18,24 +19,24 @@ class HomeScreen extends ConsumerWidget {
     final choice = await showDialog<_ResetChoice>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset'),
-        content: const Text('What should be reset?'),
+        title: const Text(Strings.reset),
+        content: const Text(Strings.resetPrompt),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel'),
+            child: const Text(Strings.cancel),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, _ResetChoice.restartToday),
-            child: const Text('Restart current session'),
+            child: const Text(Strings.restartSession),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, _ResetChoice.restartStats),
-            child: const Text('Restart stats from zero'),
+            child: const Text(Strings.restartStats),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, _ResetChoice.deleteAll),
-            child: const Text('Delete all history'),
+            child: const Text(Strings.deleteAll),
           ),
         ],
       ),
@@ -52,18 +53,18 @@ class HomeScreen extends ConsumerWidget {
         final sure = await showDialog<bool>(
           context: context,
           builder: (ctx) => AlertDialog(
-            title: const Text('Delete all saved days?'),
+            title: const Text(Strings.deleteAllTitle),
             content: const Text(
-              'Every saved practice day and its stats will be deleted. This cannot be undone.',
+              Strings.deleteAllBody,
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
-                child: const Text('Cancel'),
+                child: const Text(Strings.cancel),
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(ctx, true),
-                child: const Text('Delete'),
+                child: const Text(Strings.delete),
               ),
             ],
           ),
@@ -75,7 +76,7 @@ class HomeScreen extends ConsumerWidget {
     }
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Reset done.')),
+        const SnackBar(content: Text(Strings.resetDone)),
       );
     }
   }
@@ -84,10 +85,10 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Practice Trading'),
+        title: const Text(Strings.appTitle),
         actions: [
           IconButton(
-            tooltip: 'Reset',
+            tooltip: Strings.reset,
             icon: const Icon(Icons.restart_alt),
             onPressed: () => _reset(context, ref),
           ),
@@ -115,7 +116,7 @@ class HomeScreen extends ConsumerWidget {
               ).push(MaterialPageRoute(builder: (_) => const PracticeScreen())),
               child: const Padding(
                 padding: EdgeInsets.all(Space.md),
-                child: Text('Start trading'),
+                child: Text(Strings.startTrading),
               ),
             ),
             const SizedBox(height: Space.md),
@@ -125,7 +126,7 @@ class HomeScreen extends ConsumerWidget {
               ).push(MaterialPageRoute(builder: (_) => const HistoryScreen())),
               child: const Padding(
                 padding: EdgeInsets.all(Space.md),
-                child: Text('Previous performances'),
+                child: Text(Strings.previousPerformances),
               ),
             ),
             const SizedBox(height: Space.md),
@@ -134,7 +135,7 @@ class HomeScreen extends ConsumerWidget {
               onPressed: null,
               child: const Padding(
                 padding: EdgeInsets.all(Space.md),
-                child: Text('AI analysis'),
+                child: Text(Strings.aiAnalysis),
               ),
             ),
           ],

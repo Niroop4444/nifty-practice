@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 
 import '../data/candle_repository.dart';
 
@@ -19,7 +20,7 @@ class MarketSegmentedButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SegmentedButton<Market?>(
       segments: [
-        if (includeAll) const ButtonSegment(value: null, label: Text('All')),
+        if (includeAll) const ButtonSegment(value: null, label: Text(Strings.all)),
         for (final m in Market.values)
           ButtonSegment(value: m, label: Text(m.label)),
       ],
