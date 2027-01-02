@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../data/candle_repository.dart';
-import '../../../domain/models/trade.dart';
+import '../../../widgets/pnl_text.dart';
+import '../../../widgets/trade_tile.dart';
 import '../practice_controller.dart';
-import 'order_panel.dart';
 
 /// Open position with live P&L, then closed trades and totals.
 class TradePanel extends StatelessWidget {
@@ -32,7 +32,7 @@ class TradePanel extends StatelessWidget {
             child: ListTile(
               dense: true,
               title: Text(
-                '${open.leg?.label ?? (open.side == Side.buy ? 'BUY' : 'SELL')} ${open.lots} lot'
+                '${open.legLabel} ${open.lots} lot'
                 '${open.lots > 1 ? 's' : ''} @ ${open.entryPrice.toStringAsFixed(2)}',
               ),
               subtitle: Text(
@@ -40,14 +40,9 @@ class TradePanel extends StatelessWidget {
                 'Target ${open.targetPrice?.toStringAsFixed(2) ?? 'none'}\n'
                 'Why: ${open.reason}',
               ),
-              trailing: Text(
-                '${unreal >= 0 ? '+' : ''}${unreal.toStringAsFixed(2)} pts'
-                '${s.market == Market.nifty ? '\n${rupeesText(unreal, open.lots)}' : ''}',
-                textAlign: TextAlign.right,
-                style: TextStyle(
-                  color: unreal >= 0 ? Colors.green : Colors.red,
-                  fontWeight: FontWeight.w600,
-                ),
+              trailing: PnlText(
+                points: unreal,
+                lots: s.market == Market.nifty ? open.lots : null,
               ),
             ),
           ),
@@ -60,7 +55,9 @@ class TradePanel extends StatelessWidget {
           )
         else
           for (final t in s.closed)
-            _ClosedTile(trade: t, showRupees: s.market == Market.nifty),
+            Card(
+              child: TradeTile(trade: t, showRupees: s.market == Market.nifty),
+            ),
         if (s.closed.isNotEmpty)
           Padding(
             padding: const EdgeInsets.only(top: 6),
@@ -73,45 +70,6 @@ class TradePanel extends StatelessWidget {
             ),
           ),
       ],
-    );
-  }
-}
-
-class _ClosedTile extends StatelessWidget {
-  const _ClosedTile({required this.trade, required this.showRupees});
-
-  final ClosedTrade trade;
-  final bool showRupees;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = trade.pnlPoints;
-    final exitLabel = switch (trade.exitReason) {
-      ExitReason.stop => 'stop',
-      ExitReason.target => 'target',
-      ExitReason.manual => 'manual exit',
-      ExitReason.sessionEnd => 'day end',
-    };
-    return Card(
-      child: ListTile(
-        dense: true,
-        title: Text(
-          '${trade.leg?.label ?? (trade.side == Side.buy ? 'BUY' : 'SELL')} ${trade.lots} lot'
-          '${trade.lots > 1 ? 's' : ''}: '
-          '${trade.entryPrice.toStringAsFixed(2)} → '
-          '${trade.exitPrice.toStringAsFixed(2)} ($exitLabel)',
-        ),
-        subtitle: Text('Why: ${trade.reason}'),
-        trailing: Text(
-          '${p >= 0 ? '+' : ''}${p.toStringAsFixed(2)} pts'
-          '${showRupees ? '\n${rupeesText(p, trade.lots)}' : ''}',
-          textAlign: TextAlign.right,
-          style: TextStyle(
-            color: p >= 0 ? Colors.green : Colors.red,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
     );
   }
 }

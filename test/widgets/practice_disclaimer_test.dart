@@ -21,4 +21,15 @@ void main() {
     );
     expect((box.decoration as BoxDecoration).color, Colors.amber.shade100);
   });
+
+  testWidgets('shows custom text in place of the default', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(body: PracticeDisclaimer(text: 'Custom notice')),
+      ),
+    );
+
+    expect(find.text('Custom notice'), findsOneWidget);
+    expect(find.text(kPracticeDisclaimer), findsNothing);
+  });
 }

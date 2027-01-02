@@ -67,6 +67,9 @@ class ClosedTrade {
   final String reason;
   final double pnlPoints;
   final OptionLeg? leg;
+
+  /// The leg name, or BUY / SELL for trades without a leg.
+  String get legLabel => leg?.label ?? (side == Side.buy ? 'BUY' : 'SELL');
 }
 
 /// Converts index points to rupees for a given lot count and lot size.
