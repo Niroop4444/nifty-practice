@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/candle_repository.dart';
@@ -67,26 +68,26 @@ class _PracticeBodyState extends ConsumerState<_PracticeBody> {
         '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}';
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(Space.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const PracticeDisclaimer(),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           Text(
             s.finished
                 ? 'Session date: ${s.date}'
                 : 'Date hidden until 15:30 · Candle $timeText',
             style: Theme.of(context).textTheme.titleSmall,
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: Space.xs),
           SizedBox(height: 300, child: CandleChart(snapshot: s)),
-          const SizedBox(height: 8),
+          const SizedBox(height: Space.sm),
           ReplayControls(snapshot: s),
           OrderPanel(snapshot: s),
-          const SizedBox(height: 12),
+          const SizedBox(height: Space.md),
           TradePanel(snapshot: s),
-          const SizedBox(height: 24),
+          const SizedBox(height: Space.xxl),
         ],
       ),
     );

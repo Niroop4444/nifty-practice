@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 
 import '../../../data/candle_repository.dart';
 import '../../../widgets/pnl_text.dart';
@@ -24,7 +25,7 @@ class TradePanel extends StatelessWidget {
         Text('Open position', style: theme.textTheme.titleSmall),
         if (open == null)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 6),
+            padding: EdgeInsets.symmetric(vertical: Space.sm),
             child: Text('No open position.'),
           )
         else
@@ -46,11 +47,11 @@ class TradePanel extends StatelessWidget {
               ),
             ),
           ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.md),
         Text('Closed trades', style: theme.textTheme.titleSmall),
         if (s.closed.isEmpty)
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 6),
+            padding: EdgeInsets.symmetric(vertical: Space.sm),
             child: Text('None yet.'),
           )
         else
@@ -60,7 +61,7 @@ class TradePanel extends StatelessWidget {
             ),
         if (s.closed.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 6),
+            padding: const EdgeInsets.only(top: Space.sm),
             child: Text(
               'Total: ${s.realizedPoints.toStringAsFixed(2)} pts'
               '${s.market == Market.nifty ? ' · ${rupeesText(s.realizedPoints, 1)} per lot' : ''}',

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/constants.dart';
@@ -43,33 +44,33 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       appBar: AppBar(title: const Text('Previous performances')),
       body: records.isEmpty
           ? const Padding(
-              padding: EdgeInsets.all(20),
+              padding: EdgeInsets.all(Space.xl),
               child: Column(
                 children: [
                   PracticeDisclaimer(),
-                  SizedBox(height: 24),
+                  SizedBox(height: Space.xxl),
                   Text('No practice days saved yet.'),
                 ],
               ),
             )
           : ListView(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(Space.md),
               children: [
                 const PracticeDisclaimer(),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 MarketSegmentedButton(
                   selected: _market,
                   includeAll: true,
                   onChanged: (m) => setState(() => _market = m),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: Space.sm),
                 _StatsCard(
                   stats: stats,
                   totalRupees: totalRupees,
                   days: statsDays.length,
                   completedDays: statsDays.where((r) => r.completed).length,
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: Space.md),
                 Text(
                   'Practice days',
                   style: Theme.of(context).textTheme.titleSmall,
@@ -114,12 +115,12 @@ class _StatsCard extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Space.md),
         child: Column(
           children: [
             for (final (label, value) in rows)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 4),
+                padding: const EdgeInsets.symmetric(vertical: Space.xs),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -162,7 +163,7 @@ class _DayTile extends StatelessWidget {
         children: [
           if (record.trades.isEmpty)
             const Padding(
-              padding: EdgeInsets.all(12),
+              padding: EdgeInsets.all(Space.md),
               child: Text('No trades on this day.'),
             ),
           for (final t in record.trades)

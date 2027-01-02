@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../domain/models/trade.dart';
@@ -111,9 +112,9 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
     }
 
     return Card(
-      margin: const EdgeInsets.symmetric(vertical: 8),
+      margin: const EdgeInsets.symmetric(vertical: Space.sm),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(Space.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -142,7 +143,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                           setState(() => _leg = _compose(sel.first, _action))
                     : null,
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Space.sm),
               SegmentedButton<Side>(
                 segments: const [
                   ButtonSegment(value: Side.buy, label: Text('Buy')),
@@ -155,11 +156,11 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                     : null,
               ),
             ],
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 Expanded(child: _field(_lots, 'Lots', enabled: canOrder)),
-                const SizedBox(width: 8),
+                const SizedBox(width: Space.sm),
                 Expanded(
                   child: _field(
                     _stop,
@@ -167,7 +168,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                     enabled: canOrder,
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: Space.sm),
                 Expanded(
                   child: _field(
                     _target,
@@ -177,9 +178,9 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                 ),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Text(statusText, style: Theme.of(context).textTheme.bodySmall),
-            const SizedBox(height: 8),
+            const SizedBox(height: Space.sm),
             Row(
               children: [
                 Expanded(
@@ -188,7 +189,7 @@ class _OrderPanelState extends ConsumerState<OrderPanel> {
                     child: const Text('Place order'),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: Space.sm),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: s.open != null && !s.finished

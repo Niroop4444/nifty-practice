@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../widgets/practice_disclaimer.dart';
@@ -50,10 +51,10 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     return Scaffold(
       appBar: AppBar(title: const Text('AI analysis')),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(Space.lg),
         children: [
           const PracticeDisclaimer(),
-          const SizedBox(height: 16),
+          const SizedBox(height: Space.lg),
           if (analyzer == null)
             const Text(
               'AI analysis is not set up in this build yet. '
@@ -68,11 +69,11 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
               'Latest practice day: ${latest.completed ? latest.date : 'incomplete session'}'
               ' · ${latest.trades.length} trade(s)',
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             FilledButton(
               onPressed: _busy ? null : () => _analyze(latest),
               child: Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(Space.md),
                 child: _busy
                     ? const SizedBox(
                         height: 20,
@@ -84,14 +85,14 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
             ),
           ],
           if (_error != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Text(_error!, style: const TextStyle(color: Colors.red)),
           ],
           if (_analysis != null) ...[
-            const SizedBox(height: 16),
+            const SizedBox(height: Space.lg),
             Card(
               child: Padding(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(Space.lg),
                 child: SelectableText(_analysis!),
               ),
             ),
