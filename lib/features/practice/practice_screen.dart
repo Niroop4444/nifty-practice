@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../core/constants.dart';
 import '../../data/candle_repository.dart';
+import '../../widgets/practice_disclaimer.dart';
 import 'practice_controller.dart';
 import 'widgets/candle_chart.dart';
 import 'widgets/order_panel.dart';
@@ -71,18 +71,7 @@ class _PracticeBodyState extends ConsumerState<_PracticeBody> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: Colors.amber.shade100,
-              borderRadius: BorderRadius.circular(6),
-            ),
-            child: const Text(
-              kPracticeDisclaimer,
-              style: TextStyle(fontSize: 12),
-            ),
-          ),
+          const PracticeDisclaimer(),
           const SizedBox(height: 8),
           Text(
             s.finished

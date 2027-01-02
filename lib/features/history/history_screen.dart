@@ -7,7 +7,7 @@ import '../../data/practice_record.dart';
 import '../../data/practice_store.dart';
 import '../../domain/engine/stats.dart';
 import '../../domain/models/trade.dart';
-import '../../app/disclaimer.dart';
+import '../../widgets/practice_disclaimer.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});

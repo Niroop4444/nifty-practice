@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/disclaimer.dart';
+import '../../widgets/practice_disclaimer.dart';
 import '../../core/result.dart';
 import '../../data/practice_record.dart';
 import '../../data/practice_store.dart';
