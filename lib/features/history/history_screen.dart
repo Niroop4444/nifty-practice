@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -41,7 +42,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
         .fold(0.0, (s, r) => s + r.totalRupees);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Previous performances')),
+      appBar: AppBar(title: const Text(Strings.previousPerformances)),
       body: records.isEmpty
           ? const Padding(
               padding: EdgeInsets.all(Space.xl),
@@ -49,7 +50,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 children: [
                   PracticeDisclaimer(),
                   SizedBox(height: Space.xxl),
-                  Text('No practice days saved yet.'),
+                  Text(Strings.noDays),
                 ],
               ),
             )
@@ -72,7 +73,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                 ),
                 const SizedBox(height: Space.md),
                 Text(
-                  'Practice days',
+                  Strings.practiceDays,
                   style: Theme.of(context).textTheme.titleSmall,
                 ),
                 for (final r in records) _DayTile(record: r),
@@ -102,15 +103,15 @@ class _StatsCard extends StatelessWidget {
     String rs(double v) => '${v >= 0 ? '+' : ''}₹${v.toStringAsFixed(2)}';
 
     final rows = <(String, String)>[
-      ('Days practised', '$days ($completedDays completed)'),
-      ('Trades', '${stats.tradeCount}'),
-      ('Win rate', '${(stats.winRate * 100).toStringAsFixed(0)}%'),
-      ('Total points', pts(stats.totalPoints)),
+      (Strings.daysPractised, '$days ($completedDays completed)'),
+      (Strings.trades, '${stats.tradeCount}'),
+      (Strings.winRate, '${(stats.winRate * 100).toStringAsFixed(0)}%'),
+      (Strings.totalPoints, pts(stats.totalPoints)),
       ('Total rupees, Nifty only (lot size $kLotSize)', rs(totalRupees)),
-      ('Average win', pts(stats.averageWinPoints)),
-      ('Average loss', pts(stats.averageLossPoints)),
-      ('Best trade', pts(stats.bestTradePoints)),
-      ('Worst trade', pts(stats.worstTradePoints)),
+      (Strings.averageWin, pts(stats.averageWinPoints)),
+      (Strings.averageLoss, pts(stats.averageLossPoints)),
+      (Strings.bestTrade, pts(stats.bestTradePoints)),
+      (Strings.worstTrade, pts(stats.worstTradePoints)),
     ];
 
     return Card(
@@ -164,7 +165,7 @@ class _DayTile extends StatelessWidget {
           if (record.trades.isEmpty)
             const Padding(
               padding: EdgeInsets.all(Space.md),
-              child: Text('No trades on this day.'),
+              child: Text(Strings.noTradesDay),
             ),
           for (final t in record.trades)
             TradeTile(trade: t, showExitReason: false),

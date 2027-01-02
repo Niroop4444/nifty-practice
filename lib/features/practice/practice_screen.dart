@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,7 +18,7 @@ class PracticeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final days = ref.watch(tradingDaysProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Start trading')),
+      appBar: AppBar(title: const Text(Strings.startTrading)),
       body: days.when(
         data: (d) => _PracticeBody(days: d),
         loading: () => const Center(child: CircularProgressIndicator()),

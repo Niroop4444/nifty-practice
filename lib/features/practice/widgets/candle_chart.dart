@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:nifty_practice/core/strings.dart';
 import 'package:flutter/material.dart';
 import 'package:nifty_practice/core/tokens.dart';
 
@@ -83,13 +84,13 @@ class _ChartPainter extends CustomPainter {
           ..color = _grey.withValues(alpha: 0.5)
           ..strokeWidth = 1,
       );
-      _text(canvas, 'Today', Offset(x + 4, 2), _grey);
+      _text(canvas, Strings.chartToday, Offset(x + 4, 2), _grey);
     }
 
     // Previous-day levels.
-    _levelLine(canvas, size, yOf(ctx.prevHigh), 'PDH', _red);
-    _levelLine(canvas, size, yOf(ctx.prevLow), 'PDL', _green);
-    _levelLine(canvas, size, yOf(ctx.prevClose), 'PDC', _grey);
+    _levelLine(canvas, size, yOf(ctx.prevHigh), Strings.chartPdh, _red);
+    _levelLine(canvas, size, yOf(ctx.prevLow), Strings.chartPdl, _green);
+    _levelLine(canvas, size, yOf(ctx.prevClose), Strings.chartPdc, _grey);
 
     // Candles.
     final wick = Paint()..strokeWidth = 1;
@@ -120,12 +121,12 @@ class _ChartPainter extends CustomPainter {
 
     // Open position levels.
     if (open != null) {
-      _levelLine(canvas, size, yOf(open.entryPrice), 'Entry', _blue);
+      _levelLine(canvas, size, yOf(open.entryPrice), Strings.chartEntry, _blue);
       if (open.stopPrice != null) {
-        _levelLine(canvas, size, yOf(open.stopPrice!), 'SL', _red);
+        _levelLine(canvas, size, yOf(open.stopPrice!), Strings.chartStop, _red);
       }
       if (open.targetPrice != null) {
-        _levelLine(canvas, size, yOf(open.targetPrice!), 'TGT', _green);
+        _levelLine(canvas, size, yOf(open.targetPrice!), Strings.chartTarget, _green);
       }
       _marker(
         canvas,

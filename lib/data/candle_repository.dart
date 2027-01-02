@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:nifty_practice/core/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -29,14 +30,14 @@ List<TradingDay> groupCandlesByDay(List<dynamic> rawCandles) {
 /// A market the user can practise on. Each has its own bundled candle file.
 enum Market {
   nifty(
-    'Nifty 50',
+    Strings.marketNifty,
     kCandleAsset,
-    'Practice on past Nifty 50 data. Not live trading. Not financial advice.',
+    Strings.niftyDisclaimer,
   ),
   bitcoin(
-    'Bitcoin',
+    Strings.marketBitcoin,
     kBtcCandleAsset,
-    'Practice on past Bitcoin (BTCUSDT) data. Not live trading. Not financial advice.',
+    Strings.bitcoinDisclaimer,
   );
 
   const Market(this.label, this.asset, this.disclaimer);

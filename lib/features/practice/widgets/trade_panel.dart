@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 
 import '../../../data/candle_repository.dart';
@@ -22,11 +23,11 @@ class TradePanel extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Open position', style: theme.textTheme.titleSmall),
+        Text(Strings.openPosition, style: theme.textTheme.titleSmall),
         if (open == null)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.sm),
-            child: Text('No open position.'),
+            child: Text(Strings.noOpenPosition),
           )
         else
           Card(
@@ -48,11 +49,11 @@ class TradePanel extends StatelessWidget {
             ),
           ),
         const SizedBox(height: Space.md),
-        Text('Closed trades', style: theme.textTheme.titleSmall),
+        Text(Strings.closedTrades, style: theme.textTheme.titleSmall),
         if (s.closed.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: Space.sm),
-            child: Text('None yet.'),
+            child: Text(Strings.noneYet),
           )
         else
           for (final t in s.closed)

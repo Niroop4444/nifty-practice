@@ -1,4 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart' hide Result;
+import 'package:nifty_practice/core/strings.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/result.dart';
@@ -28,7 +29,7 @@ class CloudPracticeAnalyzer implements PracticeAnalyzer {
       );
       final analysis = response.data['analysis'];
       if (analysis is! String || analysis.isEmpty) {
-        return const Failure('No analysis came back. Try again.');
+        return const Failure(Strings.analysisNoResult);
       }
       return Success(analysis);
     } catch (e) {

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:nifty_practice/core/strings.dart';
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -205,7 +206,7 @@ class PracticeController extends Notifier<PracticeSnapshot> {
   /// Returns an error message, or null if the order was queued.
   String? placeOrder(OrderRequest order) {
     final e = _engine;
-    if (e == null) return 'Practice has not started.';
+    if (e == null) return Strings.practiceNotStarted;
     try {
       e.placeOrder(order);
     } on StateError catch (err) {

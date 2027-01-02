@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/strings.dart';
 import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -37,7 +38,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
         case Success(:final value):
           _analysis = value;
         case Failure(:final message):
-          _error = 'Analysis failed. ${_friendly(message)}';
+          _error = '${Strings.analysisFailed}${_friendly(message)}';
       }
     });
   }
@@ -49,7 +50,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
     final latest = records.isEmpty ? null : records.first;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('AI analysis')),
+      appBar: AppBar(title: const Text(Strings.aiAnalysis)),
       body: ListView(
         padding: const EdgeInsets.all(Space.lg),
         children: [
@@ -57,12 +58,11 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
           const SizedBox(height: Space.lg),
           if (analyzer == null)
             const Text(
-              'AI analysis is not set up in this build yet. '
-              'It needs a Firebase project and the analysis function deployed.',
+              Strings.analysisNotSetUp,
             )
           else if (latest == null || latest.trades.isEmpty)
             const Text(
-              'Practise a day with at least one trade, then come back.',
+              Strings.analysisNeedsTrade,
             )
           else ...[
             Text(
@@ -80,7 +80,7 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
                         width: 20,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : const Text('Analyse my latest day'),
+                    : const Text(Strings.analyseLatest),
               ),
             ),
           ],
@@ -105,9 +105,9 @@ class _AiAnalysisScreenState extends ConsumerState<AiAnalysisScreen> {
 
 String _friendly(String text) {
   if (text.contains('resource-exhausted')) {
-    return "You've reached today's limit. Try again tomorrow.";
+    return Strings.limitReached;
   }
-  if (text.contains('unauthenticated')) return 'Sign-in is needed first.';
+  if (text.contains('unauthenticated')) return Strings.signInNeeded;
   // Show the real error while the setup is being tested.
-  return 'Details: $text';
+  return '${Strings.detailsPrefix}$text';
 }
