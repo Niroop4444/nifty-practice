@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/candle_repository.dart';
 import '../../data/practice_store.dart';
+import '../../widgets/market_segmented_button.dart';
+import '../../widgets/practice_disclaimer.dart';
 import '../history/history_screen.dart';
 import '../practice/practice_controller.dart';
 import '../practice/practice_screen.dart';
@@ -95,26 +97,16 @@ class HomeScreen extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SegmentedButton<Market>(
-              segments: [
-                for (final m in Market.values)
-                  ButtonSegment(value: m, label: Text(m.label)),
-              ],
-              selected: {ref.watch(marketProvider)},
-              onSelectionChanged: (sel) {
-                ref.read(marketProvider.notifier).select(sel.first);
+            MarketSegmentedButton(
+              selected: ref.watch(marketProvider),
+              onChanged: (m) {
+                if (m == null) return;
+                ref.read(marketProvider.notifier).select(m);
                 ref.read(practiceControllerProvider.notifier).resetSession();
               },
             ),
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: Colors.amber.shade100,
-                borderRadius: BorderRadius.circular(6),
-              ),
-              child: Text(ref.watch(marketProvider).disclaimer),
-            ),
+            PracticeDisclaimer(text: ref.watch(marketProvider).disclaimer),
             const SizedBox(height: 24),
             FilledButton(
               onPressed: () => Navigator.of(

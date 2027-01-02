@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../core/constants.dart';
 import '../../../domain/models/trade.dart';
 import '../practice_controller.dart';
 
@@ -272,11 +271,4 @@ class _ReasonDialogState extends State<_ReasonDialog> {
       ],
     );
   }
-}
-
-/// Rupee text for a points value at the default lot size.
-String rupeesText(double points, int lots) {
-  final r = points * lots * kLotSize;
-  final sign = r >= 0 ? '+' : '';
-  return '$sign₹${r.toStringAsFixed(2)}';
 }

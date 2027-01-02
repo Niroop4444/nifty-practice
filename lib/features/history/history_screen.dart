@@ -6,8 +6,9 @@ import '../../data/candle_repository.dart';
 import '../../data/practice_record.dart';
 import '../../data/practice_store.dart';
 import '../../domain/engine/stats.dart';
-import '../../domain/models/trade.dart';
+import '../../widgets/market_segmented_button.dart';
 import '../../widgets/practice_disclaimer.dart';
+import '../../widgets/trade_tile.dart';
 
 class HistoryScreen extends ConsumerStatefulWidget {
   const HistoryScreen({super.key});
@@ -17,19 +18,20 @@ class HistoryScreen extends ConsumerStatefulWidget {
 }
 
 class _HistoryScreenState extends ConsumerState<HistoryScreen> {
-  /// null shows every market; otherwise a Market name ('nifty' or 'bitcoin').
-  String? _market;
+  /// null shows every market.
+  Market? _market;
 
   @override
   Widget build(BuildContext context) {
     final store = ref.read(practiceStoreProvider);
     final all = store.all();
-    final records = _market == null
+    final marketName = _market?.name;
+    final records = marketName == null
         ? all
-        : all.where((r) => r.market == _market).toList();
-    final statsDays = _market == null
+        : all.where((r) => r.market == marketName).toList();
+    final statsDays = marketName == null
         ? store.statsRecords()
-        : store.statsRecords().where((r) => r.market == _market).toList();
+        : store.statsRecords().where((r) => r.market == marketName).toList();
     final allTrades = [for (final r in statsDays) ...r.trades];
     final stats = computeStats(allTrades);
     // Rupee totals use the Nifty lot size, so only Nifty days count here.
@@ -55,15 +57,10 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               children: [
                 const PracticeDisclaimer(),
                 const SizedBox(height: 8),
-                SegmentedButton<String?>(
-                  segments: [
-                    const ButtonSegment(value: null, label: Text('All')),
-                    for (final m in Market.values)
-                      ButtonSegment(value: m.name, label: Text(m.label)),
-                  ],
-                  selected: {_market},
-                  onSelectionChanged: (sel) =>
-                      setState(() => _market = sel.first),
+                MarketSegmentedButton(
+                  selected: _market,
+                  includeAll: true,
+                  onChanged: (m) => setState(() => _market = m),
                 ),
                 const SizedBox(height: 8),
                 _StatsCard(
@@ -168,32 +165,9 @@ class _DayTile extends StatelessWidget {
               padding: EdgeInsets.all(12),
               child: Text('No trades on this day.'),
             ),
-          for (final t in record.trades) _TradeLine(trade: t),
+          for (final t in record.trades)
+            TradeTile(trade: t, showExitReason: false),
         ],
-      ),
-    );
-  }
-}
-
-class _TradeLine extends StatelessWidget {
-  const _TradeLine({required this.trade});
-
-  final ClosedTrade trade;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = trade.leg?.label ?? (trade.side == Side.buy ? 'BUY' : 'SELL');
-    final p = trade.pnlPoints;
-    return ListTile(
-      dense: true,
-      title: Text(
-        '$label ${trade.lots} lot · '
-        '${trade.entryPrice.toStringAsFixed(2)} → ${trade.exitPrice.toStringAsFixed(2)}',
-      ),
-      subtitle: Text('Why: ${trade.reason}'),
-      trailing: Text(
-        '${p >= 0 ? '+' : ''}${p.toStringAsFixed(2)} pts',
-        style: TextStyle(color: p >= 0 ? Colors.green : Colors.red),
       ),
     );
   }

@@ -25,6 +25,9 @@ class OpenPosition {
   final int entryIndex;
   final OptionLeg? leg;
 
+  /// The leg name, or BUY / SELL for positions without a leg.
+  String get legLabel => leg?.label ?? (side == Side.buy ? 'BUY' : 'SELL');
+
   double pnlPointsAt(double price) =>
       side == Side.buy ? price - entryPrice : entryPrice - price;
 }

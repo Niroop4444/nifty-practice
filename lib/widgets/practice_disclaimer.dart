@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../core/constants.dart';
 
 /// The practice-only banner shown on every practice screen.
+/// Pass [text] to show a different notice in the same box.
 class PracticeDisclaimer extends StatelessWidget {
-  const PracticeDisclaimer({super.key});
+  const PracticeDisclaimer({super.key, this.text = kPracticeDisclaimer});
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
@@ -15,7 +18,7 @@ class PracticeDisclaimer extends StatelessWidget {
         color: Colors.amber.shade100,
         borderRadius: BorderRadius.circular(6),
       ),
-      child: const Text(kPracticeDisclaimer, style: TextStyle(fontSize: 12)),
+      child: Text(text, style: const TextStyle(fontSize: 12)),
     );
   }
 }
