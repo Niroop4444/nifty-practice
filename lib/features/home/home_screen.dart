@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/spacing.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/candle_repository.dart';
@@ -93,7 +94,7 @@ class HomeScreen extends ConsumerWidget {
         ],
       ),
       body: Padding(
-        padding: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(Space.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -105,34 +106,34 @@ class HomeScreen extends ConsumerWidget {
                 ref.read(practiceControllerProvider.notifier).resetSession();
               },
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             PracticeDisclaimer(text: ref.watch(marketProvider).disclaimer),
-            const SizedBox(height: 24),
+            const SizedBox(height: Space.xxl),
             FilledButton(
               onPressed: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute(builder: (_) => const PracticeScreen())),
               child: const Padding(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(Space.md),
                 child: Text('Start trading'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             OutlinedButton(
               onPressed: () => Navigator.of(
                 context,
               ).push(MaterialPageRoute(builder: (_) => const HistoryScreen())),
               child: const Padding(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(Space.md),
                 child: Text('Previous performances'),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: Space.md),
             // Disabled for now: the analysis feature is on hold.
             OutlinedButton(
               onPressed: null,
               child: const Padding(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(Space.md),
                 child: Text('AI analysis'),
               ),
             ),

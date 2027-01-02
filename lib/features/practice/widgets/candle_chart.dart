@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:nifty_practice/core/tokens.dart';
 
 import '../../../core/constants.dart';
 import '../../../domain/models/trade.dart';
@@ -217,7 +218,7 @@ class _ChartPainter extends CustomPainter {
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: TextStyle(color: color, fontSize: 10),
+        style: TextStyle(color: color, fontSize: TextSize.xs),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
